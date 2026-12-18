@@ -1,6 +1,6 @@
-## v2.8.1 (patch)
+## v2.8.2-pre.1 (prerelease)
 
-Changes since v2.8.0:
+Changes since v2.8.1:
 
-- ci: call the shared Update SDKs workflow instead of the inline script (#153) (matt-edmondson)
+- Bump the ktsu group with 9 updates (dependabot[bot])
 
