@@ -73,7 +73,7 @@ public class MyClass : DeepCloneable<MyClass>
   copied as it is, and the `IEnumerable<KeyValuePair<TKey, TValue>>` / `ICollection<KeyValuePair<TKey, TValue>>`
   overloads clone pairs without reflection (#92). Pinned by `KeyValuePairOverloadTests`
 - **Polymorphic Support**: Non-generic `IDeepCloneable` interface enables cloning through base type references
-- **Clone Context**: `CloneContext` (internal, thread-static) maps each source to its clone for one top-level `DeepClone()` call or collection extension call. `DeepCloneable.DeepClone()` registers the clone before calling the override, so cycles resolve and shared references stay shared; the outermost scope clears the map
+- **Clone Context**: `CloneContext` (internal, thread-static) maps each source to its clone for one top-level `DeepClone()` call or collection extension call. `DeepCloneable.DeepClone()` registers the clone before calling the override, so cycles resolve and shared references stay shared; the outermost scope clears the map, or drops it when it held more than `MaxRetainedEntries` (1,024) so one large clone does not keep its memory or slow later clones on that thread (#156)
 
 ## Project Structure
 
