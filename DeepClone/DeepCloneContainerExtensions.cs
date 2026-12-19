@@ -761,9 +761,9 @@ public static class DeepCloneContainerExtensions
 	{
 		Ensure.NotNull(source);
 
-		if (source is IDeepCloneable cloneable)
+		if (CloneItself(source) is { } own)
 		{
-			return (IEnumerable<KeyValuePair<TKey, TValue>>)cloneable.DeepClone();
+			return own;
 		}
 
 		return [.. CloneAllPairs(source)];

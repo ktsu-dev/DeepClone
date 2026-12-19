@@ -180,6 +180,50 @@ public class CloneableCollectionTests
 	}
 
 	/// <summary>
+	/// Tests that a key-value pair collection whose own IDeepCloneable.DeepClone() calls the pair overload on itself
+	/// gets the element-wise clone from that call, rather than recursing until the stack overflows
+	/// (ktsu-dev/DeepClone#155).
+	/// </summary>
+	[TestMethod]
+	public void PairCollection_DeepClone_OfSubclassWhoseCloneCallsThePairOverload_ShouldNotRecurse()
+	{
+		// Arrange
+		SelfCloningPairs original = new() { Label = "x" };
+		original.Add(new("a", new SimpleObject { Id = 1 }));
+
+		// Act
+		IEnumerable<KeyValuePair<string, SimpleObject>> clone = original.DeepClone();
+
+		// Assert
+		SelfCloningPairs tagged = Assert.IsInstanceOfType<SelfCloningPairs>(clone);
+		Assert.AreEqual("x", tagged.Label);
+		Assert.HasCount(1, tagged);
+		Assert.AreEqual("a", tagged[0].Key);
+		Assert.AreNotSame(original[0].Value, tagged[0].Value);
+		Assert.AreEqual(1, tagged[0].Value.Id);
+	}
+
+	/// <summary>
+	/// Tests that a key-value pair collection implementing IDeepCloneable, holding one value under two keys, clones
+	/// that value once, as the item-typed overload does (ktsu-dev/DeepClone#155).
+	/// </summary>
+	[TestMethod]
+	public void PairCollection_DeepClone_OfIDeepCloneableCollectionHoldingOneValueTwice_ShouldShareOneClone()
+	{
+		// Arrange
+		SimpleObject shared = new() { Id = 1 };
+		PairBag original = [new("a", shared), new("b", shared)];
+
+		// Act
+		KeyValuePair<string, SimpleObject>[] clone = [.. original.DeepClone()];
+
+		// Assert
+		Assert.HasCount(2, clone);
+		Assert.AreNotSame(shared, clone[0].Value);
+		Assert.AreSame(clone[0].Value, clone[1].Value);
+	}
+
+	/// <summary>
 	/// Tests that every overload whose collection type can be subclassed defers to a subclass's own
 	/// IDeepCloneable.DeepClone(), including when the call binds to a dictionary interface (ktsu-dev/DeepClone#148).
 	/// </summary>
@@ -390,6 +434,44 @@ public class CloneableCollectionTests
 		}
 
 		public IEnumerator<SimpleObject> GetEnumerator() => items.GetEnumerator();
+
+		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+	}
+
+	private sealed class SelfCloningPairs : Collection<KeyValuePair<string, SimpleObject>>, IDeepCloneable
+	{
+		public string Label { get; set; } = string.Empty;
+
+		object IDeepCloneable.DeepClone()
+		{
+			SelfCloningPairs clone = new() { Label = Label };
+			foreach (KeyValuePair<string, SimpleObject> pair in this.DeepClone())
+			{
+				clone.Add(pair);
+			}
+
+			return clone;
+		}
+	}
+
+	private sealed class PairBag : IDeepCloneable, IEnumerable<KeyValuePair<string, SimpleObject>>
+	{
+		private readonly List<KeyValuePair<string, SimpleObject>> items = [];
+
+		public void Add(KeyValuePair<string, SimpleObject> item) => items.Add(item);
+
+		object IDeepCloneable.DeepClone()
+		{
+			PairBag clone = new();
+			foreach (KeyValuePair<string, SimpleObject> item in items)
+			{
+				clone.Add(new(item.Key, item.Value.DeepClone()));
+			}
+
+			return clone;
+		}
+
+		public IEnumerator<KeyValuePair<string, SimpleObject>> GetEnumerator() => items.GetEnumerator();
 
 		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 	}
