@@ -802,9 +802,9 @@ public static class DeepCloneContainerExtensions
 			return shared;
 		}
 
-		if (source is IDeepCloneable cloneable)
+		if (CloneItself(source) is { } own)
 		{
-			return RememberClone<IEnumerable<KeyValuePair<TKey, TValue>>>(source, (IEnumerable<KeyValuePair<TKey, TValue>>)cloneable.DeepClone());
+			return RememberClone<IEnumerable<KeyValuePair<TKey, TValue>>>(source, own);
 		}
 
 		return RememberClone<IEnumerable<KeyValuePair<TKey, TValue>>>(source, [.. CloneAllPairs(source)]);

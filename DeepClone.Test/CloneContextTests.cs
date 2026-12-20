@@ -397,4 +397,33 @@ public sealed class CloneContextTests
 		Assert.AreNotSame(first, second);
 		Assert.AreNotSame(first[0], second[0]);
 	}
+
+	[TestMethod]
+	public void LargeClone_DropsTheThreadsMap_SmallCloneKeepsIt()
+	{
+		bool keptAfterSmall = false;
+		bool keptAfterLarge = true;
+		bool keptAfterSmallAgain = false;
+
+		Thread thread = new(() =>
+		{
+			List<LinkedNode> small = [new() { Name = "small" }];
+			List<LinkedNode> large = [.. Enumerable.Range(0, CloneContext.MaxRetainedEntries + 1).Select(i => new LinkedNode { Name = $"n{i}" })];
+
+			_ = small.DeepClone();
+			keptAfterSmall = CloneContext.HasRetainedMap;
+
+			_ = large.DeepClone();
+			keptAfterLarge = CloneContext.HasRetainedMap;
+
+			_ = small.DeepClone();
+			keptAfterSmallAgain = CloneContext.HasRetainedMap;
+		});
+		thread.Start();
+		thread.Join();
+
+		Assert.IsTrue(keptAfterSmall, "A small clone should keep the map for reuse.");
+		Assert.IsFalse(keptAfterLarge, "A clone larger than MaxRetainedEntries should release the map (#156).");
+		Assert.IsTrue(keptAfterSmallAgain, "The next clone should open a new map.");
+	}
 }
