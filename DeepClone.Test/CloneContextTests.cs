@@ -56,6 +56,46 @@ public sealed class CloneContextTests
 	}
 
 	/// <summary>
+	/// An object holding two collection references that may point at the same collection (ktsu-dev/DeepClone#149).
+	/// </summary>
+	private sealed class CollectionPair : DeepCloneable<CollectionPair>
+	{
+		public List<LinkedNode> List1 { get; set; } = [];
+
+		public List<LinkedNode> List2 { get; set; } = [];
+
+		public Dictionary<string, LinkedNode> Map1 { get; set; } = [];
+
+		public Dictionary<string, LinkedNode> Map2 { get; set; } = [];
+
+		public HashSet<LinkedNode> Set1 { get; set; } = [];
+
+		public HashSet<LinkedNode> Set2 { get; set; } = [];
+
+		public LinkedNode[] Array1 { get; set; } = [];
+
+		public LinkedNode[] Array2 { get; set; } = [];
+
+		public IEnumerable<LinkedNode> Sequence { get; set; } = [];
+
+		protected override CollectionPair CreateInstance() => new();
+
+		protected override void DeepClone(CollectionPair clone)
+		{
+			base.DeepClone(clone);
+			clone.List1 = List1.DeepClone();
+			clone.List2 = List2.DeepClone();
+			clone.Map1 = Map1.DeepClone();
+			clone.Map2 = Map2.DeepClone();
+			clone.Set1 = Set1.DeepClone();
+			clone.Set2 = Set2.DeepClone();
+			clone.Array1 = Array1.DeepClone();
+			clone.Array2 = Array2.DeepClone();
+			clone.Sequence = Sequence.DeepClone();
+		}
+	}
+
+	/// <summary>
 	/// A type whose instances are all equal, so only reference identity tells them apart.
 	/// </summary>
 	private sealed class AlwaysEqual : DeepCloneable<AlwaysEqual>
@@ -299,5 +339,62 @@ public sealed class CloneContextTests
 		ThrowingNode secondChildClone = child.DeepClone();
 
 		Assert.AreNotSame(firstChildClone, secondChildClone);
+	}
+
+	[TestMethod]
+	public void SharedList_InOneObject_IsClonedOnce()
+	{
+		List<LinkedNode> shared = [new() { Name = "x" }];
+		CollectionPair pair = new() { List1 = shared, List2 = shared };
+
+		CollectionPair clone = pair.DeepClone();
+
+		Assert.AreNotSame(shared, clone.List1);
+		Assert.AreSame(clone.List1, clone.List2);
+		Assert.AreSame(clone.List1[0], clone.List2[0]);
+	}
+
+	[TestMethod]
+	public void SharedDictionarySetAndArray_InOneObject_AreEachClonedOnce()
+	{
+		LinkedNode x = new() { Name = "x" };
+		Dictionary<string, LinkedNode> map = new() { ["x"] = x };
+		HashSet<LinkedNode> set = [x];
+		LinkedNode[] array = [x];
+		CollectionPair pair = new() { Map1 = map, Map2 = map, Set1 = set, Set2 = set, Array1 = array, Array2 = array };
+
+		CollectionPair clone = pair.DeepClone();
+
+		Assert.AreNotSame(map, clone.Map1);
+		Assert.AreSame(clone.Map1, clone.Map2);
+		Assert.AreNotSame(set, clone.Set1);
+		Assert.AreSame(clone.Set1, clone.Set2);
+		Assert.AreNotSame(array, clone.Array1);
+		Assert.AreSame(clone.Array1, clone.Array2);
+	}
+
+	[TestMethod]
+	public void SharedList_ClonedAsAnotherCollectionType_IsClonedAsEach()
+	{
+		List<LinkedNode> shared = [new() { Name = "x" }];
+		CollectionPair pair = new() { List1 = shared, Sequence = shared };
+
+		CollectionPair clone = pair.DeepClone();
+
+		Assert.AreNotSame(shared, clone.List1);
+		Assert.AreNotSame(shared, clone.Sequence);
+		Assert.AreSame(clone.List1[0], clone.Sequence.Single());
+	}
+
+	[TestMethod]
+	public void SeparateCollectionClones_ShareNothing()
+	{
+		List<LinkedNode> list = [new() { Name = "x" }];
+
+		List<LinkedNode> first = list.DeepClone();
+		List<LinkedNode> second = list.DeepClone();
+
+		Assert.AreNotSame(first, second);
+		Assert.AreNotSame(first[0], second[0]);
 	}
 }
