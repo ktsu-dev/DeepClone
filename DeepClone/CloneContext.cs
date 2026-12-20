@@ -16,6 +16,14 @@ using System.Runtime.CompilerServices;
 /// </remarks>
 internal static class CloneContext
 {
+	/// <summary>
+	/// The most entries a closed context's map may have held and still be kept for the next clone on
+	/// the thread. A larger map is dropped instead, because <see cref="Dictionary{TKey, TValue}.Clear"/>
+	/// keeps its capacity and clears the whole of it, so one large clone would otherwise keep its memory
+	/// for the life of the thread and slow every later clone on it (ktsu-dev/DeepClone#156).
+	/// </summary>
+	internal const int MaxRetainedEntries = 1024;
+
 	[ThreadStatic]
 	private static Dictionary<object, object>? clones;
 
@@ -76,9 +84,21 @@ internal static class CloneContext
 		depth--;
 		if (depth == 0)
 		{
-			clones!.Clear();
+			if (clones!.Count > MaxRetainedEntries)
+			{
+				clones = null;
+			}
+			else
+			{
+				clones.Clear();
+			}
 		}
 	}
+
+	/// <summary>
+	/// Gets whether this thread keeps a map for its next clone operation.
+	/// </summary>
+	internal static bool HasRetainedMap => clones is not null;
 
 	/// <summary>
 	/// Leaves the clone context when disposed.
