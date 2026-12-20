@@ -495,24 +495,15 @@ public static class DeepCloneContainerExtensions
 	/// </summary>
 	/// <typeparam name="TResult">The type the calling overload returns.</typeparam>
 	/// <param name="source">The collection being cloned.</param>
-	/// <param name="clone">The clone already made of it, if it has the type the caller returns.</param>
-	/// <returns><see langword="true"/> if <paramref name="source"/> has already been cloned as a <typeparamref name="TResult"/>.</returns>
+	/// <returns>The clone already made of <paramref name="source"/> if it is a <typeparamref name="TResult"/>;
+	/// otherwise <see langword="null"/>.</returns>
 	/// <remarks>
 	/// A clone made by an overload returning a different type, such as the array the <see cref="IEnumerable{T}"/>
 	/// overload returns for a list that is later cloned as a <see cref="List{T}"/>, is not reused.
 	/// </remarks>
-	private static bool TryGetSharedClone<TResult>(object source, [NotNullWhen(true)] out TResult? clone)
+	private static TResult? SharedClone<TResult>(object source)
 		where TResult : class
-	{
-		if (CloneContext.TryGetClone(source, out object existing) && existing is TResult typed)
-		{
-			clone = typed;
-			return true;
-		}
-
-		clone = null;
-		return false;
-	}
+		=> CloneContext.TryGetClone(source, out object existing) ? existing as TResult : null;
 
 	/// <summary>
 	/// Records <paramref name="clone"/> as the clone of <paramref name="source"/> in the open clone context.
@@ -775,7 +766,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out IEnumerable<T>? shared))
+		if (SharedClone<IEnumerable<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -806,7 +797,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out IEnumerable<KeyValuePair<TKey, TValue>>? shared))
+		if (SharedClone<IEnumerable<KeyValuePair<TKey, TValue>>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -849,7 +840,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out IDictionary<TKey, TValue>? shared))
+		if (SharedClone<IDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -882,7 +873,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out Dictionary<TKey, TValue>? shared))
+		if (SharedClone<Dictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -912,7 +903,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out SortedDictionary<TKey, TValue>? shared))
+		if (SharedClone<SortedDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -947,7 +938,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out SortedList<TKey, TValue>? shared))
+		if (SharedClone<SortedList<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -983,7 +974,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out OrderedDictionary<TKey, TValue>? shared))
+		if (SharedClone<OrderedDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1020,7 +1011,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ImmutableDictionary<TKey, TValue>? shared))
+		if (SharedClone<ImmutableDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1048,7 +1039,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ImmutableSortedDictionary<TKey, TValue>? shared))
+		if (SharedClone<ImmutableSortedDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1077,7 +1068,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out FrozenDictionary<TKey, TValue>? shared))
+		if (SharedClone<FrozenDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1102,7 +1093,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out FrozenSet<T>? shared))
+		if (SharedClone<FrozenSet<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1134,7 +1125,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ConcurrentDictionary<TKey, TValue>? shared))
+		if (SharedClone<ConcurrentDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1170,7 +1161,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ReadOnlyDictionary<TKey, TValue>? shared))
+		if (SharedClone<ReadOnlyDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1211,7 +1202,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out IReadOnlyDictionary<TKey, TValue>? shared))
+		if (SharedClone<IReadOnlyDictionary<TKey, TValue>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1367,7 +1358,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out HashSet<T>? shared))
+		if (SharedClone<HashSet<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1405,7 +1396,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out List<T>? shared))
+		if (SharedClone<List<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1439,7 +1430,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out T[]? shared))
+		if (SharedClone<T[]>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1468,7 +1459,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out Queue<T>? shared))
+		if (SharedClone<Queue<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1502,7 +1493,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out LinkedList<T>? shared))
+		if (SharedClone<LinkedList<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1536,7 +1527,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out SortedSet<T>? shared))
+		if (SharedClone<SortedSet<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1570,7 +1561,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out Stack<T>? shared))
+		if (SharedClone<Stack<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1611,7 +1602,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ConcurrentStack<T>? shared))
+		if (SharedClone<ConcurrentStack<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1653,7 +1644,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ConcurrentQueue<T>? shared))
+		if (SharedClone<ConcurrentQueue<T>>(source) is { } shared)
 		{
 			return shared;
 		}
@@ -1690,7 +1681,7 @@ public static class DeepCloneContainerExtensions
 		Ensure.NotNull(source);
 
 		using CloneContext.Scope contextScope = CloneContext.Enter();
-		if (TryGetSharedClone(source, out ConcurrentBag<T>? shared))
+		if (SharedClone<ConcurrentBag<T>>(source) is { } shared)
 		{
 			return shared;
 		}
