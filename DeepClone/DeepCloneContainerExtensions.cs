@@ -311,7 +311,7 @@ public static class DeepCloneContainerExtensions
 	/// </remarks>
 	private static void ReplaceContents<T>(ICollection<T> dest, T[] items)
 	{
-		T[] original = [.. dest];
+		T[] original = Snapshot(dest);
 		dest.Clear();
 		try
 		{
@@ -401,7 +401,7 @@ public static class DeepCloneContainerExtensions
 
 		Ensure.NotNull(source);
 
-		T[] items = [.. source];
+		T[] items = Snapshot(source);
 		T[] clones = new T[items.Length];
 		using (CloneContext.Enter())
 		{
@@ -519,12 +519,41 @@ public static class DeepCloneContainerExtensions
 		return clone;
 	}
 	/// <summary>
+	/// Copies the items of <paramref name="source"/> into a new array by enumerating it.
+	/// </summary>
+	/// <typeparam name="T">The type of the items.</typeparam>
+	/// <param name="source">The sequence to copy.</param>
+	/// <returns>The items, in enumeration order.</returns>
+	/// <remarks>
+	/// A collection expression, <c>ToArray()</c> and <c>new List&lt;T&gt;(source)</c> read <c>Count</c>, allocate, and
+	/// then call <c>CopyTo</c>. A concurrent collection such as <see cref="ConcurrentDictionary{TKey, TValue}"/> can
+	/// change size between the two: growth makes <c>CopyTo</c> throw, and shrinkage leaves <c>default</c> items at the
+	/// end that would be cloned as entries the source never held. Enumerating is safe while other threads write, so it
+	/// is used instead (ktsu-dev/DeepClone#100). An array can't change size, so it is copied directly.
+	/// </remarks>
+	private static T[] Snapshot<T>(IEnumerable<T> source)
+	{
+		if (source is T[] array)
+		{
+			return (T[])array.Clone();
+		}
+
+		List<T> items = [];
+		foreach (T item in source)
+		{
+			items.Add(item);
+		}
+
+		return [.. items];
+	}
+
+	/// <summary>
 	/// Snapshots <paramref name="source"/> and deep clones every item, in order, before any destination is touched,
 	/// so an item whose clone throws leaves the destination unchanged (ktsu-dev/DeepClone#90, #124).
 	/// </summary>
 	private static T[] CloneAll<T>(IEnumerable<T> source)
 	{
-		T[] items = [.. source];
+		T[] items = Snapshot(source);
 		T[] clones = new T[items.Length];
 		using CloneContext.Scope scope = CloneContext.Enter();
 		for (int i = 0; i < items.Length; i++)
@@ -545,7 +574,7 @@ public static class DeepCloneContainerExtensions
 	/// <returns>The cloned pairs.</returns>
 	private static KeyValuePair<TKey, TValue>[] CloneAllPairs<TKey, TValue>(IEnumerable<KeyValuePair<TKey, TValue>> pairs)
 	{
-		KeyValuePair<TKey, TValue>[] items = [.. pairs];
+		KeyValuePair<TKey, TValue>[] items = Snapshot(pairs);
 		KeyValuePair<TKey, TValue>[] clones = new KeyValuePair<TKey, TValue>[items.Length];
 		using CloneContext.Scope scope = CloneContext.Enter();
 		for (int i = 0; i < items.Length; i++)
