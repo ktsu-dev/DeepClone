@@ -21,7 +21,7 @@ Inspired by and based on the [ppy/osu!](https://github.com/ppy/osu) project's cl
 - **Generic and Non-Generic Interfaces**: Works with any reference type (`class`)
 - **Deep Cloning**: Ensures that the cloned object is a completely independent copy, including all nested references
 - **Inheritance Support**: Easily implement deep cloning in class hierarchies
-- **Circular and Shared References**: Within one `DeepClone()` call, an object reached more than once is cloned once, so a cycle resolves to the clone being built rather than overflowing the stack, and two references to one object point at one clone. Separate calls share nothing
+- **Circular and Shared References**: Within one `DeepClone()` call, an object reached more than once is cloned once, so a cycle resolves to the clone being built rather than overflowing the stack, and two references to one object point at one clone. A mutable collection is registered before its items are cloned, so a collection reached again through a cycle, such as group members that each hold the group's member list, also clones to one collection. An immutable or frozen collection, or one cloned through the `IEnumerable<T>`, `IDictionary<,>` or `IReadOnlyDictionary<,>` overloads, can only be built once its items are cloned, so a cycle through it is cloned once per path. Separate calls share nothing
 - **Collection Extensions**: Deep clone collections including:
   - Standard collections (List, Dictionary, Array)
   - Specialized collections (HashSet, SortedSet, Stack, Queue, LinkedList)
