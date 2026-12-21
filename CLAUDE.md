@@ -83,13 +83,14 @@ DeepClone/
 │   ├── IDeepCloneable.cs
 │   ├── DeepCloneable.cs
 │   └── DeepCloneContainerExtensions.cs
-└── DeepClone.Test/            # MSTest test project
-    ├── DeepCloneTests.cs
-    ├── HierarchicalDeepCloneTests.cs
-    ├── ImmutableCollectionTests.cs
-    ├── SpecializedCollectionTests.cs
-    ├── ThreadSafetyTests.cs
-    └── Mocks/                 # Test helper classes
+├── DeepClone.Test/            # MSTest test project
+│   ├── DeepCloneTests.cs
+│   ├── HierarchicalDeepCloneTests.cs
+│   ├── ImmutableCollectionTests.cs
+│   ├── SpecializedCollectionTests.cs
+│   ├── ThreadSafetyTests.cs
+│   └── Mocks/                 # Test helper classes
+└── DeepClone.Test.NetStandard/ # Links DeepClone.Test files, runs them against the netstandard2.0 build
 ```
 
 ## Testing
@@ -105,4 +106,7 @@ Tests use MSTest.Sdk. Test categories:
 
 The library targets: `net10.0`, `net9.0`, `net8.0`, `netstandard2.1`, `netstandard2.0`. A .NET 5-7 app, .NET Framework, Unity or Mono restores a `netstandard` build, so `#if NET` code is not what those consumers run.
 
-Tests target only `net10.0`.
+Tests target only `net10.0`. `DeepClone.Test` runs against the net10.0 build. `DeepClone.Test.NetStandard`
+compiles a few of the same files (linked, not copied) against the netstandard2.0 build, through
+`SetTargetFramework` on its project reference, so an overload or comparer that exists only under `#if NET`
+fails there (ktsu-dev/DeepClone#116). Link another test file into it when it covers code with a netstandard path.

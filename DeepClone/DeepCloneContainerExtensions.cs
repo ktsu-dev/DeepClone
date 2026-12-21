@@ -6,7 +6,7 @@ using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-#if NET
+#if NET || NETSTANDARD
 using System.Collections.Immutable;
 #endif
 #if NET8_0_OR_GREATER
@@ -823,7 +823,7 @@ public static class DeepCloneContainerExtensions
 	/// are deep cloned if they implement IDeepCloneable. The source's key comparer is kept when the runtime
 	/// type exposes one: <see cref="Dictionary{TKey, TValue}"/>, <see cref="SortedDictionary{TKey, TValue}"/>,
 	/// <see cref="SortedList{TKey, TValue}"/>, <see cref="ConcurrentDictionary{TKey, TValue}"/> (where the runtime exposes its comparer, as .NET 6 and later do),
-	/// on .NET, <c>ImmutableDictionary</c> and <c>ImmutableSortedDictionary</c>, and, on .NET 8 and later,
+	/// <c>ImmutableDictionary</c>, <c>ImmutableSortedDictionary</c>, and, on .NET 8 and later,
 	/// <c>FrozenDictionary</c>. A sorted source stays sorted, a sorted list or concurrent dictionary is cloned as the
 	/// same type, and an immutable or frozen source is cloned as the mutable dictionary of the same kind. A <see cref="ReadOnlyDictionary{TKey, TValue}"/> is cloned according to the
 	/// dictionary it wraps.
@@ -990,7 +990,7 @@ public static class DeepCloneContainerExtensions
 	}
 #endif
 
-#if NET
+#if NET || NETSTANDARD
 	/// <summary>
 	/// Deep clones an immutable dictionary, keeping its key and value comparers.
 	/// </summary>
@@ -1187,8 +1187,8 @@ public static class DeepCloneContainerExtensions
 	/// <see cref="IDictionary{TKey, TValue}"/> overload, a sorted source stays sorted and the source's key comparer
 	/// is kept when the runtime type exposes one: <see cref="Dictionary{TKey, TValue}"/>,
 	/// <see cref="SortedDictionary{TKey, TValue}"/>, <see cref="SortedList{TKey, TValue}"/>,
-	/// <see cref="ConcurrentDictionary{TKey, TValue}"/> (where the runtime exposes its comparer, as .NET 6 and later do), on .NET, <c>ImmutableDictionary</c>
-	/// and <c>ImmutableSortedDictionary</c>, and, on .NET 8 and later, <c>FrozenDictionary</c>.
+	/// <see cref="ConcurrentDictionary{TKey, TValue}"/> (where the runtime exposes its comparer, as .NET 6 and later do), <c>ImmutableDictionary</c>,
+	/// <c>ImmutableSortedDictionary</c>, and, on .NET 8 and later, <c>FrozenDictionary</c>.
 	///
 	/// Example usage:
 	/// <code>
@@ -1244,7 +1244,7 @@ public static class DeepCloneContainerExtensions
 			OrderedDictionary<TKey, TValue> ordered => new OrderedDictionary<TKey, TValue>(ordered.Count, ordered.Comparer),
 #endif
 			ConcurrentDictionary<TKey, TValue> concurrent => new ConcurrentDictionary<TKey, TValue>(ConcurrentComparer<TKey, TValue>.Of(concurrent)),
-#if NET
+#if NET || NETSTANDARD
 			// The immutable types cannot be filled in place, so the clone is the mutable type with the same lookup.
 			ImmutableSortedDictionary<TKey, TValue> immutableSorted => new SortedDictionary<TKey, TValue>(immutableSorted.KeyComparer),
 			ImmutableDictionary<TKey, TValue> immutable => new Dictionary<TKey, TValue>(immutable.Count, immutable.KeyComparer),
