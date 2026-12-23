@@ -1,8 +1,6 @@
-## v2.8.3 (patch)
+## v2.8.4-pre.1 (prerelease)
 
-Changes since v2.8.2:
+Changes since v2.8.3:
 
-- Merge remote-tracking branch 'refs/remotes/origin/main' into claude/deepclone-149-shared-collections ([@matt-edmondson](https://github.com/matt-edmondson))
-- Return a shared collection clone through a pattern match [patch] (Claude)
-- Clone a collection shared by two owners to one collection [patch] (Claude)
+- Bump Polyfill from 12.0.0 to 12.1.0 (dependabot[bot])
 
