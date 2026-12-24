@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepClone", "DeepClone\Deep
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepClone.Test", "DeepClone.Test\DeepClone.Test.csproj", "{A84F044C-43C5-4C61-9B64-E07A2BA601D8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepClone.Test.NetStandard", "DeepClone.Test.NetStandard\DeepClone.Test.NetStandard.csproj", "{F33DF28B-5BE2-4988-A67D-782995EB18D4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{A84F044C-43C5-4C61-9B64-E07A2BA601D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A84F044C-43C5-4C61-9B64-E07A2BA601D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A84F044C-43C5-4C61-9B64-E07A2BA601D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F33DF28B-5BE2-4988-A67D-782995EB18D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F33DF28B-5BE2-4988-A67D-782995EB18D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F33DF28B-5BE2-4988-A67D-782995EB18D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F33DF28B-5BE2-4988-A67D-782995EB18D4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

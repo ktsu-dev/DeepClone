@@ -1,0 +1,27 @@
+<Project>
+  <Sdk Name="MSTest.Sdk" />
+  <Sdk Name="ktsu.Sdk" />
+
+  <!--
+    Runs dictionary tests against DeepClone's netstandard2.0 build, which .NET Framework, Unity and Mono consumers get.
+    DeepClone.Test covers the .NET builds; ktsu-dev/DeepClone#116 shipped because nothing compiled or ran the
+    netstandard one.
+  -->
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks></TargetFrameworks>
+    <RootNamespace>ktsu.DeepClone.Test</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeepClone\DeepClone.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DeepClone.Test\Mocks\**\*.cs" Link="Mocks\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\DeepClone.Test\DeepCloneTests.cs" Link="DeepCloneTests.cs" />
+    <Compile Include="..\DeepClone.Test\DirectDictionaryOverloadTests.cs" Link="DirectDictionaryOverloadTests.cs" />
+    <Compile Include="..\DeepClone.Test\DictionaryComparerTests.cs" Link="DictionaryComparerTests.cs" />
+  </ItemGroup>
+</Project>
