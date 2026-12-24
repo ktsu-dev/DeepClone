@@ -1076,6 +1076,161 @@ public static class DeepCloneContainerExtensions
 		return RememberClone<ImmutableSortedDictionary<TKey, TValue>>(source, ImmutableSortedDictionary.CreateRange(source.KeyComparer, source.ValueComparer, CloneAllPairs(source)));
 	}
 
+	/// <summary>
+	/// Deep clones an immutable list.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the list.</typeparam>
+	/// <param name="source">The source list to clone.</param>
+	/// <returns>A new immutable list containing deep clones of the original items in the same order if they implement IDeepCloneable, otherwise containing the original items.</returns>
+	/// <remarks>
+	/// The clone keeps the order of the list. Without this overload the call bound to the <see cref="IEnumerable{T}"/> overload, which returns a
+	/// read-only sequence that cannot be assigned back to an <see cref="ImmutableList{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">Thrown if source is null.</exception>
+	public static ImmutableList<T> DeepClone<T>(this ImmutableList<T> source)
+	{
+		Ensure.NotNull(source);
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		if (SharedClone<ImmutableList<T>>(source) is { } shared)
+		{
+			return shared;
+		}
+
+		return RememberClone<ImmutableList<T>>(source, [.. CloneAll(source)]);
+	}
+
+	/// <summary>
+	/// Deep clones an immutable hash set, keeping its comparer.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the set.</typeparam>
+	/// <param name="source">The source hash set to clone.</param>
+	/// <returns>A new immutable hash set with the source's comparer, containing deep clones of the original items if they implement IDeepCloneable, otherwise containing the original items.</returns>
+	/// <remarks>
+	/// The clone keeps the set's <see cref="ImmutableHashSet{T}.KeyComparer"/>. Without this overload the call bound to the <see cref="IEnumerable{T}"/> overload, which returns a
+	/// read-only sequence that cannot be assigned back to an <see cref="ImmutableHashSet{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">Thrown if source is null.</exception>
+	public static ImmutableHashSet<T> DeepClone<T>(this ImmutableHashSet<T> source)
+	{
+		Ensure.NotNull(source);
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		if (SharedClone<ImmutableHashSet<T>>(source) is { } shared)
+		{
+			return shared;
+		}
+
+		return RememberClone<ImmutableHashSet<T>>(source, ImmutableHashSet.CreateRange(source.KeyComparer, CloneAll(source)));
+	}
+
+	/// <summary>
+	/// Deep clones an immutable sorted set, keeping its comparer.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the set.</typeparam>
+	/// <param name="source">The source sorted set to clone.</param>
+	/// <returns>A new immutable sorted set with the source's comparer, containing deep clones of the original items if they implement IDeepCloneable, otherwise containing the original items.</returns>
+	/// <remarks>
+	/// The clone keeps the set's <see cref="ImmutableSortedSet{T}.KeyComparer"/>, so it sorts the same way. Without this overload the call bound to the <see cref="IEnumerable{T}"/> overload, which returns a
+	/// read-only sequence that cannot be assigned back to an <see cref="ImmutableSortedSet{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">Thrown if source is null.</exception>
+	public static ImmutableSortedSet<T> DeepClone<T>(this ImmutableSortedSet<T> source)
+	{
+		Ensure.NotNull(source);
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		if (SharedClone<ImmutableSortedSet<T>>(source) is { } shared)
+		{
+			return shared;
+		}
+
+		return RememberClone<ImmutableSortedSet<T>>(source, ImmutableSortedSet.CreateRange(source.KeyComparer, CloneAll(source)));
+	}
+
+	/// <summary>
+	/// Deep clones an immutable stack.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the stack.</typeparam>
+	/// <param name="source">The source stack to clone.</param>
+	/// <returns>A new immutable stack that pops in the same order, containing deep clones of the original items if they implement IDeepCloneable, otherwise containing the original items.</returns>
+	/// <remarks>
+	/// A stack enumerates top first and <see cref="ImmutableStack.CreateRange{T}(IEnumerable{T})"/> pushes in order, as a collection expression does, so the clones are pushed bottom first to keep the pop order. Without this overload the call bound to the <see cref="IEnumerable{T}"/> overload, which returns a
+	/// read-only sequence that cannot be assigned back to an <see cref="ImmutableStack{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">Thrown if source is null.</exception>
+	public static ImmutableStack<T> DeepClone<T>(this ImmutableStack<T> source)
+	{
+		Ensure.NotNull(source);
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		if (SharedClone<ImmutableStack<T>>(source) is { } shared)
+		{
+			return shared;
+		}
+
+		return RememberClone<ImmutableStack<T>>(source, [.. CloneAllTopLast(source)]);
+	}
+
+	/// <summary>
+	/// Deep clones an immutable queue.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the queue.</typeparam>
+	/// <param name="source">The source queue to clone.</param>
+	/// <returns>A new immutable queue that dequeues in the same order, containing deep clones of the original items if they implement IDeepCloneable, otherwise containing the original items.</returns>
+	/// <remarks>
+	/// The clone keeps the dequeue order. Without this overload the call bound to the <see cref="IEnumerable{T}"/> overload, which returns a
+	/// read-only sequence that cannot be assigned back to an <see cref="ImmutableQueue{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">Thrown if source is null.</exception>
+	public static ImmutableQueue<T> DeepClone<T>(this ImmutableQueue<T> source)
+	{
+		Ensure.NotNull(source);
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		if (SharedClone<ImmutableQueue<T>>(source) is { } shared)
+		{
+			return shared;
+		}
+
+		return RememberClone<ImmutableQueue<T>>(source, [.. CloneAll(source)]);
+	}
+
+	/// <summary>
+	/// Deep clones an immutable array.
+	/// </summary>
+	/// <typeparam name="T">The type of objects in the array.</typeparam>
+	/// <param name="source">The source array to clone.</param>
+	/// <returns>A new immutable array containing deep clones of the original items in the same order if they implement
+	/// IDeepCloneable, otherwise containing the original items. A default (uninitialized) array is returned as it is.</returns>
+	/// <remarks>
+	/// <see cref="ImmutableArray{T}"/> is a struct, so unlike the other collection overloads a clone is not shared
+	/// between two owners of the same array. Without this overload the call bound to the <see cref="IEnumerable{T}"/>
+	/// overload, which returns a read-only sequence that cannot be assigned back to an
+	/// <see cref="ImmutableArray{T}"/> (ktsu-dev/DeepClone#94).
+	/// </remarks>
+	public static ImmutableArray<T> DeepClone<T>(this ImmutableArray<T> source)
+	{
+		if (source.IsDefault)
+		{
+			return source;
+		}
+
+		using CloneContext.Scope contextScope = CloneContext.Enter();
+		return [.. CloneAll(source)];
+	}
+
+	/// <summary>
+	/// Deep clones every item of a stack, top first, and returns the clones bottom first, the order
+	/// <see cref="ImmutableStack.CreateRange{T}(IEnumerable{T})"/> pushes them in to rebuild the same stack.
+	/// </summary>
+	private static T[] CloneAllTopLast<T>(ImmutableStack<T> source)
+	{
+		T[] clones = CloneAll(source);
+		Array.Reverse(clones);
+		return clones;
+	}
+
 #if NET8_0_OR_GREATER
 	/// <summary>
 	/// Deep clones a frozen dictionary, keeping its key comparer.

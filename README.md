@@ -632,10 +632,10 @@ Extension methods for deep cloning various container types.
 | `DeepClone<TKey, TValue>` | `ImmutableSortedDictionary<TKey, TValue>` | Creates a deep clone of an immutable sorted dictionary, preserving the key and value comparers |
 | `DeepClone<TKey, TValue>` | `FrozenDictionary<TKey, TValue>` | Creates a deep clone of a frozen dictionary, preserving the key comparer (.NET 8 and later) |
 | `DeepClone<T>` | `FrozenSet<T>` | Creates a deep clone of a frozen set, preserving the comparer (.NET 8 and later) |
-| `DeepClone<T>` | `ImmutableHashSet<T>` | Creates a deep clone of an immutable hash set |
-| `DeepClone<T>` | `ImmutableSortedSet<T>` | Creates a deep clone of an immutable sorted set |
-| `DeepClone<T>` | `ImmutableStack<T>` | Creates a deep clone of an immutable stack |
-| `DeepClone<T>` | `ImmutableQueue<T>` | Creates a deep clone of an immutable queue |
+| `DeepClone<T>` | `ImmutableHashSet<T>` | Creates a deep clone of an immutable hash set, preserving the comparer (.NET only) |
+| `DeepClone<T>` | `ImmutableSortedSet<T>` | Creates a deep clone of an immutable sorted set, preserving the comparer (.NET only) |
+| `DeepClone<T>` | `ImmutableStack<T>` | Creates a deep clone of an immutable stack, preserving the pop order (.NET only) |
+| `DeepClone<T>` | `ImmutableQueue<T>` | Creates a deep clone of an immutable queue, preserving the dequeue order (.NET only) |
 
 ### DeepCloneFrom Extension Methods
 
@@ -806,8 +806,12 @@ public class TreeNode : DeepCloneable<TreeNode>
 
 **Solution**: Use the appropriate extension methods specific to immutable collections:
 - For value-type immutable collections, direct assignment is usually sufficient
-- For reference-type immutable collections, use the DeepClone extension methods
-- Never manually iterate and rebuild immutable collections
+- For reference-type immutable collections, use the DeepClone extension methods. `ImmutableArray`, `ImmutableList`,
+  `ImmutableHashSet`, `ImmutableSortedSet`, `ImmutableStack`, `ImmutableQueue`, `ImmutableDictionary` and
+  `ImmutableSortedDictionary` each clone to the same type, keeping order and comparers. These overloads are
+  compiled for .NET builds only; a `netstandard` consumer binds to the `IEnumerable<T>` overload
+- Never manually iterate and rebuild immutable collections: `ImmutableStack.CreateRange` over a stack's items
+  reverses it, and `ToImmutableHashSet()` drops the source's comparer
 
 ## Contributing
 
