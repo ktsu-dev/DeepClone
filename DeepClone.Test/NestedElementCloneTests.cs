@@ -191,6 +191,122 @@ public class NestedElementCloneTests
 	}
 
 	/// <summary>
+	/// Every value tuple arity from one to seven clones each of its components.
+	/// </summary>
+	[TestMethod]
+	public void ValueTuplesOfEveryArity_DeepClone_CloneEachComponent()
+	{
+		SimpleObject a = new() { Id = 1 };
+		object[] tuples =
+		[
+			ValueTuple.Create(a),
+			(a, a),
+			(a, a, a),
+			(a, a, a, a),
+			(a, a, a, a, a),
+			(a, a, a, a, a, a),
+			(a, a, a, a, a, a, a),
+		];
+
+		object[] clones = tuples.DeepClone();
+
+		for (int arity = 1; arity <= tuples.Length; arity++)
+		{
+			System.Runtime.CompilerServices.ITuple clone = (System.Runtime.CompilerServices.ITuple)clones[arity - 1];
+			Assert.AreEqual(arity, clone.Length);
+			for (int i = 0; i < arity; i++)
+			{
+				Assert.AreNotSame(a, clone[i], $"arity {arity}, component {i}");
+				Assert.AreSame(clone[0], clone[i], "one object reached twice in one call clones to one clone");
+			}
+		}
+	}
+
+	/// <summary>
+	/// Every reference tuple arity from one to seven clones each of its components.
+	/// </summary>
+	[TestMethod]
+	public void TuplesOfEveryArity_DeepClone_CloneEachComponent()
+	{
+		SimpleObject a = new() { Id = 1 };
+		object[] tuples =
+		[
+			Tuple.Create(a),
+			Tuple.Create(a, a),
+			Tuple.Create(a, a, a),
+			Tuple.Create(a, a, a, a),
+			Tuple.Create(a, a, a, a, a),
+			Tuple.Create(a, a, a, a, a, a),
+			Tuple.Create(a, a, a, a, a, a, a),
+		];
+
+		object[] clones = tuples.DeepClone();
+
+		for (int arity = 1; arity <= tuples.Length; arity++)
+		{
+			Assert.AreNotSame(tuples[arity - 1], clones[arity - 1]);
+			System.Runtime.CompilerServices.ITuple clone = (System.Runtime.CompilerServices.ITuple)clones[arity - 1];
+			Assert.AreEqual(arity, clone.Length);
+			for (int i = 0; i < arity; i++)
+			{
+				Assert.AreNotSame(a, clone[i], $"arity {arity}, component {i}");
+			}
+		}
+	}
+
+	/// <summary>
+	/// A nullable value tuple is cloned when it has a value, and stays null when it has none.
+	/// </summary>
+	[TestMethod]
+	public void ListOfNullableValueTuples_DeepClone_ClonesThePresentOnes()
+	{
+		SimpleObject item = new() { Id = 8 };
+		List<(SimpleObject Item, int Count)?> original = [(item, 1), null];
+
+		List<(SimpleObject Item, int Count)?> clone = original.DeepClone();
+
+		Assert.AreNotSame(item, clone[0]!.Value.Item);
+		Assert.IsNull(clone[1]);
+	}
+
+	/// <summary>
+	/// Arrays the library does not clone as nested elements, a multi-dimensional one and a single-dimensional one
+	/// with a non-zero lower bound, are copied by reference.
+	/// </summary>
+	[TestMethod]
+	public void UnsupportedArrayShapes_DeepClone_AreCopiedByReference()
+	{
+		Array grid = Array.CreateInstance(typeof(SimpleObject), 1, 1);
+		Array offset = Array.CreateInstance(typeof(SimpleObject), [1], [1]);
+		List<object> original = [grid, offset];
+
+		List<object> clone = original.DeepClone();
+
+		Assert.AreSame(grid, clone[0]);
+		Assert.AreSame(offset, clone[1]);
+	}
+
+	/// <summary>
+	/// An element of a generic type that is not a supported collection or tuple, and of a sealed non-generic type,
+	/// is copied by reference.
+	/// </summary>
+	[TestMethod]
+	public void UnsupportedElementTypes_DeepClone_AreCopiedByReference()
+	{
+		Queue<SimpleObject> queue = new();
+		Uri uri = new("https://example.com/");
+		List<object> original = [queue, uri];
+		List<Uri> uris = [uri];
+
+		List<object> clone = original.DeepClone();
+		List<Uri> uriClone = uris.DeepClone();
+
+		Assert.AreSame(queue, clone[0]);
+		Assert.AreSame(uri, clone[1]);
+		Assert.AreSame(uri, uriClone[0]);
+	}
+
+	/// <summary>
 	/// A list subclass the library does not know how to clone.
 	/// </summary>
 	private sealed class NamedList : List<SimpleObject>;
