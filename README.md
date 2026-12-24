@@ -27,6 +27,7 @@ Inspired by and based on the [ppy/osu!](https://github.com/ppy/osu) project's cl
   - Specialized collections (HashSet, SortedSet, Stack, Queue, LinkedList)
   - Concurrent collections (ConcurrentDictionary)
   - Immutable collections (ImmutableArray, ImmutableList, ImmutableDictionary)
+  - Nested collections and tuples: an element that is itself a `List`, `Dictionary`, `HashSet`, `SortedSet`, `SortedDictionary`, single-dimensional array, `ValueTuple` or `Tuple` (up to seven components) is cloned too, so a `Dictionary<string, List<T>>` clone has its own inner lists. A subclass of one of those collections, and any other element that doesn't implement `IDeepCloneable`, is copied by reference
 - **Thread Safety**: Safe to use in multi-threaded environments
 - **Performance**: Designed for efficiency with minimal overhead
 - **Lightweight**: Minimal dependencies, focused on doing one thing well
