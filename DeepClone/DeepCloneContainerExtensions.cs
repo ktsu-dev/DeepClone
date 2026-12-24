@@ -912,9 +912,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<Dictionary<TKey, TValue>>(source, own);
 		}
 
-		Dictionary<TKey, TValue> clone = new(source.Count, source.Comparer);
+		Dictionary<TKey, TValue> clone = RememberClone<Dictionary<TKey, TValue>>(source, new(source.Count, source.Comparer));
 		AddClonedPairs(clone, source);
-		return RememberClone<Dictionary<TKey, TValue>>(source, clone);
+		return clone;
 	}
 
 	/// <summary>
@@ -942,9 +942,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<SortedDictionary<TKey, TValue>>(source, own);
 		}
 
-		SortedDictionary<TKey, TValue> clone = new(source.Comparer);
+		SortedDictionary<TKey, TValue> clone = RememberClone<SortedDictionary<TKey, TValue>>(source, new(source.Comparer));
 		AddClonedPairs(clone, source);
-		return RememberClone<SortedDictionary<TKey, TValue>>(source, clone);
+		return clone;
 	}
 
 	/// <summary>
@@ -977,9 +977,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<SortedList<TKey, TValue>>(source, own);
 		}
 
-		SortedList<TKey, TValue> clone = new(source.Count, source.Comparer);
+		SortedList<TKey, TValue> clone = RememberClone<SortedList<TKey, TValue>>(source, new(source.Count, source.Comparer));
 		AddClonedPairs(clone, source);
-		return RememberClone<SortedList<TKey, TValue>>(source, clone);
+		return clone;
 	}
 
 #if NET9_0_OR_GREATER
@@ -1013,9 +1013,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<OrderedDictionary<TKey, TValue>>(source, own);
 		}
 
-		OrderedDictionary<TKey, TValue> clone = new(source.Count, source.Comparer);
+		OrderedDictionary<TKey, TValue> clone = RememberClone<OrderedDictionary<TKey, TValue>>(source, new(source.Count, source.Comparer));
 		AddClonedPairs(clone, source);
-		return RememberClone<OrderedDictionary<TKey, TValue>>(source, clone);
+		return clone;
 	}
 #endif
 
@@ -1164,8 +1164,16 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<ConcurrentDictionary<TKey, TValue>>(source, own);
 		}
 
-		KeyValuePair<TKey, TValue>[] pairs = CloneAllPairs(source);
-		return RememberClone<ConcurrentDictionary<TKey, TValue>>(source, new(pairs, ConcurrentComparer<TKey, TValue>.Of(source)));
+		ConcurrentDictionary<TKey, TValue> clone = RememberClone<ConcurrentDictionary<TKey, TValue>>(source, new(ConcurrentComparer<TKey, TValue>.Of(source)));
+		foreach (KeyValuePair<TKey, TValue> pair in CloneAllPairs(source))
+		{
+			if (!clone.TryAdd(pair.Key, pair.Value))
+			{
+				throw new ArgumentException("The cloned keys contain a duplicate.", nameof(source));
+			}
+		}
+
+		return clone;
 	}
 
 	/// <summary>
@@ -1397,7 +1405,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<HashSet<T>>(source, own);
 		}
 
-		return RememberClone<HashSet<T>>(source, new(CloneAll(source), source.Comparer));
+		HashSet<T> clone = RememberClone<HashSet<T>>(source, new(source.Comparer));
+		clone.UnionWith(CloneAll(source));
+		return clone;
 	}
 
 	/// <summary>
@@ -1435,7 +1445,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<List<T>>(source, own);
 		}
 
-		return RememberClone<List<T>>(source, [.. CloneAll(source)]);
+		List<T> clone = RememberClone<List<T>>(source, new(source.Count));
+		clone.AddRange(CloneAll(source));
+		return clone;
 	}
 
 	/// <summary>
@@ -1464,7 +1476,9 @@ public static class DeepCloneContainerExtensions
 			return shared;
 		}
 
-		return RememberClone<T[]>(source, CloneAll(source));
+		T[] clone = RememberClone(source, new T[source.Length]);
+		CloneAll(source).CopyTo(clone, 0);
+		return clone;
 	}
 
 	/// <summary>
@@ -1498,7 +1512,13 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<Queue<T>>(source, own);
 		}
 
-		return RememberClone<Queue<T>>(source, new(CloneAll(source)));
+		Queue<T> clone = RememberClone<Queue<T>>(source, new(source.Count));
+		foreach (T item in CloneAll(source))
+		{
+			clone.Enqueue(item);
+		}
+
+		return clone;
 	}
 
 	/// <summary>
@@ -1532,7 +1552,13 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<LinkedList<T>>(source, own);
 		}
 
-		return RememberClone<LinkedList<T>>(source, new(CloneAll(source)));
+		LinkedList<T> clone = RememberClone<LinkedList<T>>(source, new());
+		foreach (T item in CloneAll(source))
+		{
+			clone.AddLast(item);
+		}
+
+		return clone;
 	}
 
 	/// <summary>
@@ -1566,7 +1592,9 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<SortedSet<T>>(source, own);
 		}
 
-		return RememberClone<SortedSet<T>>(source, new(CloneAll(source), source.Comparer));
+		SortedSet<T> clone = RememberClone<SortedSet<T>>(source, new(source.Comparer));
+		clone.UnionWith(CloneAll(source));
+		return clone;
 	}
 
 	/// <summary>
@@ -1600,7 +1628,13 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<Stack<T>>(source, own);
 		}
 
-		return RememberClone<Stack<T>>(source, new(CloneAll(source.Reverse())));
+		Stack<T> clone = RememberClone<Stack<T>>(source, new(source.Count));
+		foreach (T item in CloneAll(source.Reverse()))
+		{
+			clone.Push(item);
+		}
+
+		return clone;
 	}
 
 	/// <summary>
@@ -1643,7 +1677,9 @@ public static class DeepCloneContainerExtensions
 
 		T[] snapshot = source.ToArray();
 		Array.Reverse(snapshot);
-		return RememberClone<ConcurrentStack<T>>(source, new(CloneAll(snapshot)));
+		ConcurrentStack<T> clone = RememberClone<ConcurrentStack<T>>(source, new());
+		clone.PushRange(CloneAll(snapshot));
+		return clone;
 	}
 
 	/// <summary>
@@ -1683,7 +1719,13 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<ConcurrentQueue<T>>(source, own);
 		}
 
-		return RememberClone<ConcurrentQueue<T>>(source, new(CloneAll(source.ToArray())));
+		ConcurrentQueue<T> clone = RememberClone<ConcurrentQueue<T>>(source, new());
+		foreach (T item in CloneAll(source.ToArray()))
+		{
+			clone.Enqueue(item);
+		}
+
+		return clone;
 	}
 
 	/// <summary>
@@ -1720,6 +1762,12 @@ public static class DeepCloneContainerExtensions
 			return RememberClone<ConcurrentBag<T>>(source, own);
 		}
 
-		return RememberClone<ConcurrentBag<T>>(source, [.. CloneAll(source.ToArray())]);
+		ConcurrentBag<T> clone = RememberClone<ConcurrentBag<T>>(source, []);
+		foreach (T item in CloneAll(source.ToArray()))
+		{
+			clone.Add(item);
+		}
+
+		return clone;
 	}
 }
