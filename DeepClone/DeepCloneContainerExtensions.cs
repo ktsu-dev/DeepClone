@@ -23,7 +23,7 @@ using System.Collections.Frozen;
 ///
 /// Performance tip: Use DeepCloneFrom for in-place cloning when you already have a destination collection.
 /// </remarks>
-public static class DeepCloneContainerExtensions
+public static partial class DeepCloneContainerExtensions
 {
 	/// <summary>
 	/// The collections whose own <see cref="IDeepCloneable.DeepClone"/> is running on this thread, compared by reference.
@@ -602,6 +602,8 @@ public static class DeepCloneContainerExtensions
 	/// came back sharing its keys and values with the source (ktsu-dev/DeepClone#82).
 	/// A pair held as <c>KeyValuePair&lt;TKey, TValue&gt;?</c>, or boxed in an element type such as
 	/// <see cref="object"/>, is rebuilt the same way, chosen from its runtime type (ktsu-dev/DeepClone#135).
+	/// An element that is itself a list, dictionary, set, array or tuple is cloned too, by <see cref="TryCloneNested"/>,
+	/// so a <c>Dictionary&lt;string, List&lt;T&gt;&gt;</c> clone no longer shares its inner lists (ktsu-dev/DeepClone#96).
 	/// </remarks>
 	private static T DeepClone<T>(T source) => source switch
 	{
@@ -609,6 +611,7 @@ public static class DeepCloneContainerExtensions
 		IDeepCloneable cloneable => (T)cloneable.DeepClone(),
 		_ when PairCloner<T>.Instance is { } pairCloner => pairCloner.Clone(source),
 		_ when !typeof(T).IsValueType && BoxedPairCloner.For(source.GetType()) is { } boxedCloner => (T)boxedCloner.CloneBoxed(source),
+		_ when TryCloneNested(source, out T nested) => nested,
 		_ => source,
 	};
 

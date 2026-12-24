@@ -72,6 +72,12 @@ public class MyClass : DeepCloneable<MyClass>
   `MakeGenericType`, which NativeAOT can't make for a value-type key or value. That case is caught and the pair is
   copied as it is, and the `IEnumerable<KeyValuePair<TKey, TValue>>` / `ICollection<KeyValuePair<TKey, TValue>>`
   overloads clone pairs without reflection (#92). Pinned by `KeyValuePairOverloadTests`
+- **Nested elements**: an element that is itself a `List<>`, `Dictionary<,>`, `HashSet<>`, `SortedSet<>`,
+  `SortedDictionary<,>`, single-dimensional array, or a `ValueTuple`/`Tuple` of one to seven components is cloned
+  through that collection's own overload (keeping its comparer and the clone context), chosen by the element's exact
+  runtime type, so a subclass is left as it is (#96). The cloner is built with `MakeGenericType` and copied as it is
+  when NativeAOT can't make it, as for pairs. A collection holding itself keeps that inner reference. Code lives in
+  `DeepCloneContainerExtensions.Nested.cs`; pinned by `NestedElementCloneTests`
 - **Polymorphic Support**: Non-generic `IDeepCloneable` interface enables cloning through base type references
 - **Clone Context**: `CloneContext` (internal, thread-static) maps each source to its clone for one top-level `DeepClone()` call or collection extension call. `DeepCloneable.DeepClone()` registers the clone before calling the override, so cycles resolve and shared references stay shared; the outermost scope clears the map, or drops it when it held more than `MaxRetainedEntries` (1,024) so one large clone does not keep its memory or slow later clones on that thread (#156). Each collection `DeepClone()` overload also looks up and registers the collection itself, so a collection shared by two owners clones to one collection (#149). The mutable collection overloads (`List`, arrays, `Dictionary`, `SortedDictionary`, `SortedList`, `OrderedDictionary`, `HashSet`, `SortedSet`, `Queue`, `Stack`, `LinkedList` and the concurrent collections) register the empty clone before cloning the items, as `DeepCloneable.DeepClone()` does, so a collection reached again through a cycle while its items are cloned is the same clone (#162). Immutable, frozen and interface-typed results are built from the cloned items, so a cycle through one of those is cloned once per path. Pinned by `CyclicSharedCollectionTests` A clone is reused only by an overload returning the same type, so a list cloned once as `List<T>` and once as `IEnumerable<T>` gets one clone of each. Pinned by `CloneContextTests`
 
